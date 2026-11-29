@@ -519,3 +519,19 @@ html[lang="ja"] .hero h1 .hero-space {
     width: 100%;
   }
 }
+
+/* added for the Tenrai version of script.js */
+.notice {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 200;
+  max-width: 90vw;
+  background: var(--panel);
+  border: 1px solid var(--accent);
+  color: var(--ink);
+  padding: 10px 18px;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px #0008;
+}
