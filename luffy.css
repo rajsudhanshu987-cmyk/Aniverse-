@@ -535,3 +535,41 @@ html[lang="ja"] .hero h1 .hero-space {
   border-radius: 10px;
   box-shadow: 0 10px 30px #0008;
 }
+
+/* ---- infinite scroll feed ---- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.chip {
+  user-select: none;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  padding: 8px 18px;
+  font-weight: 600;
+  color: var(--mute);
+}
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
+.chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.status {
+  text-align: center;
+  color: var(--mute);
+  padding: 28px 0;
+  min-height: 1.5em;
+}
+.status .err {
+  padding: 0;
+}
+.sentinel {
+  height: 1px;
+}
