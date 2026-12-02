@@ -208,3 +208,20 @@ const UI = {
     animeTitle: "AniVerse - アニメを見つけよう",
   },
 };
+
+const T = (key) => UI[S.jp ? "ja" : "en"][key] || key;
+const JP_GENRES = {
+  Action: "アクション",
+  Adventure: "冒険",
+  Comedy: "コメディ",
+  Drama: "ドラマ",
+  Fantasy: "ファンタジー",
+  Horror: "ホラー",
+  Mystery: "ミステリー",
+  Romance: "恋愛",
+  "Sci-Fi": "SF",
+  "Slice of Life": "日常",
+  Sports: "スポーツ",
+  Supernatural: "超常現象",
+  Suspense: "サスペンス",
+};
