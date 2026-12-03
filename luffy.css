@@ -573,3 +573,25 @@ html[lang="ja"] .hero h1 .hero-space {
 .sentinel {
   height: 1px;
 }
+/* ---- waterfall: new cards fall in one after another ---- */
+.card.drop {
+  opacity: 0;
+  animation: fall 0.5s ease-out forwards;
+  animation-delay: var(--d, 0ms);
+}
+@keyframes fall {
+  from {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card.drop {
+    opacity: 1;
+    animation: none;
+  }
+}
