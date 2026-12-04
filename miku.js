@@ -225,3 +225,36 @@ const JP_GENRES = {
   Supernatural: "超常現象",
   Suspense: "サスペンス",
 };
+const FEEDS = [
+  { k: "all", u: "/anime?order_by=popularity&sort=asc" },
+  { k: "trending", u: "/top/anime?filter=airing" },
+  { k: "popular", u: "/top/anime?filter=bypopularity" },
+  { k: "topRated", u: "/top/anime" },
+  { k: "action", u: "/anime?genres=1&order_by=score&sort=desc&min_score=7.5" },
+  {
+    k: "romance",
+    u: "/anime?genres=22&order_by=score&sort=desc&min_score=7.5",
+  },
+  { k: "drama", u: "/anime?genres=8&order_by=score&sort=desc&min_score=7.8" },
+  { k: "movies", u: "/top/anime?type=movie" },
+];
+const PAGE_SIZE = 24;
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const esc = (s) =>
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const read = (k, d) => {
+  try {
+    return JSON.parse(localStorage.getItem(k)) ?? d;
+  } catch {
+    return d;
+  }
+};
