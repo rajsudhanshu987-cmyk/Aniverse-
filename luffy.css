@@ -347,6 +347,7 @@ html[lang="ja"] .hero h1 .hero-space {
   font-weight: 600;
   margin-top: 8px;
   display: -webkit-box;
+  line-clamp: 2;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
@@ -593,5 +594,78 @@ html[lang="ja"] .hero h1 .hero-space {
   .card.drop {
     opacity: 1;
     animation: none;
+  }
+}
+
+/* ---- back to top button (the footer is far away with endless scrolling) ---- */
+.up {
+  position: fixed;
+  right: 18px;
+  bottom: 22px;
+  z-index: 60;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font-size: 1.4rem;
+  box-shadow: 0 8px 24px #0009;
+}
+.up:hover {
+  filter: brightness(1.12);
+}
+
+/* ---- footer ---- */
+.site-foot {
+  margin-top: 30px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  padding: 34px 20px 22px;
+}
+body.home-active .site-foot {
+  display: none;
+}
+.foot-in {
+  max-width: 1250px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+.foot-brand p {
+  margin-top: 4px;
+  max-width: 34ch;
+  font-size: 0.92rem;
+}
+.foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+.foot-links a {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 500;
+}
+.foot-links a:hover {
+  color: var(--accent);
+}
+.foot-note {
+  max-width: 1250px;
+  margin: 14px auto 0;
+  text-align: center;
+  color: var(--mute);
+  font-size: 0.85rem;
+}
+@media (max-width: 640px) {
+  .foot-in {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .foot-note {
+    text-align: left;
   }
 }
