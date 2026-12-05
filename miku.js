@@ -258,3 +258,41 @@ const read = (k, d) => {
     return d;
   }
 };
+
+const savedList = read("av_list", []);
+const S = {
+  jp: read("av_jp", false) === true,
+  list: Array.isArray(savedList)
+    ? savedList
+        .filter(
+          (a) =>
+            a && Number.isFinite(Number(a.id)) && typeof a.img === "string",
+        )
+        .map((a) => ({
+          id: Number(a.id),
+          t: a.t || a.jp || "",
+          jp: a.jp || a.t || "",
+          img: a.img,
+          score: a.score,
+          type: a.type,
+          eps: a.eps,
+          year: a.year,
+          status: a.status,
+          genres: Array.isArray(a.genres)
+            ? a.genres.filter((g) => typeof g === "string")
+            : [],
+          syn: a.syn,
+          yt: a.yt,
+        }))
+    : [],
+};
+
+const data = {
+  browseLoaded: false,
+  total: null,
+  totalFailed: false,
+};
+const reg = Object.create(null); // id -> anime (used by the popup and My List)
+const cache = new Map(); // path -> API answer
+const pending = new Map(); // path -> request that is still running
+S.list.forEach((a) => (reg[a.id] = a));
