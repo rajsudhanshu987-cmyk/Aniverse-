@@ -296,3 +296,63 @@ const reg = Object.create(null); // id -> anime (used by the popup and My List)
 const cache = new Map(); // path -> API answer
 const pending = new Map(); // path -> request that is still running
 S.list.forEach((a) => (reg[a.id] = a));
+/* ---------- API: pace requests, retry temporary failures, avoid duplicate calls ---------- */
+let nextRequestAt = 0;
+async function waitForRequestSlot() {
+  const now = Date.now();
+  const wait = Math.max(0, nextRequestAt - now);
+  nextRequestAt = now + wait + 350;
+  if (wait) await sleep(wait);
+}
+const timeout = (ms) =>
+  typeof AbortSignal !== "undefined" && AbortSignal.timeout
+    ? AbortSignal.timeout(ms)
+    : undefined;
+async function api(path) {
+  if (cache.has(path)) return cache.get(path);
+  if (pending.has(path)) return pending.get(path);
+
+  const request = (async () => {
+    let failure;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await waitForRequestSlot();
+      try {
+        const separator = path.includes("?") ? "&" : "?";
+        const response = await fetch(`${API}${path}${separator}sfw=true`, {
+          signal: timeout(15000),
+        });
+        if (response.status === 429 || response.status >= 500) {
+          failure = new Error(`Tenrai API returned HTTP ${response.status}`);
+        } else if (!response.ok) {
+          throw new Error(`Tenrai API returned HTTP ${response.status}`);
+        } else {
+          const result = await response.json();
+          if (!result || !Array.isArray(result.data))
+            throw new Error("Tenrai API returned an unexpected response.");
+          cache.set(path, result);
+          return result;
+        }
+      } catch (error) {
+        if (
+          error.message.startsWith("Tenrai API returned HTTP ") &&
+          !/HTTP (429|5\d\d)$/.test(error.message)
+        )
+          throw error;
+        failure = error;
+      }
+      if (attempt < 2)
+        await sleep(
+          failure?.message.includes("HTTP 429")
+            ? 1200 * (attempt + 1)
+            : 500 * (attempt + 1),
+        );
+    }
+    throw failure || new Error("Tenrai API request failed after retries");
+  })();
+  pending.set(path, request);
+  try {
+    return await request;
+  } finally {
+    pending.delete(path);
+  }
+}
