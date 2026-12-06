@@ -356,3 +356,26 @@ async function api(path) {
     pending.delete(path);
   }
 }
+const norm = (a) => {
+  if (!a || !Number.isFinite(a.mal_id)) return null;
+  return (reg[a.mal_id] = {
+    id: a.mal_id,
+    t: a.title_english || a.title || T("untitled"),
+    jp: a.title_japanese || a.title || T("untitled"),
+    img: a.images?.jpg?.large_image_url || a.images?.jpg?.image_url,
+    score: a.score,
+    type: a.type,
+    eps: a.episodes,
+    year: a.year || a.aired?.prop?.from?.year,
+    status: a.status,
+    genres: (a.genres || []).map((g) => g.name).filter(Boolean),
+    syn: a.synopsis,
+    yt: a.trailer?.youtube_id,
+  });
+};
+const clean = (list) => {
+  const seen = new Set();
+  return (Array.isArray(list) ? list : [])
+    .map(norm)
+    .filter((a) => a?.img && !seen.has(a.id) && seen.add(a.id));
+};
