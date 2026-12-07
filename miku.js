@@ -379,3 +379,33 @@ const clean = (list) => {
     .map(norm)
     .filter((a) => a?.img && !seen.has(a.id) && seen.add(a.id));
 };
+/* ---------- cards ---------- */
+const name = (a) => (S.jp ? a.jp : a.t) || a.jp || a.t || T("untitled");
+const inList = (id) => S.list.some((a) => a.id === id);
+const skeletons = (n) => '<div class="sk"></div>'.repeat(n);
+const typeName = (value) => {
+  if (!S.jp) return value || "";
+  return (
+    {
+      tv: "テレビシリーズ",
+      movie: "映画",
+      ova: "OVA",
+      ona: "ONA（ネット配信）",
+      special: "スペシャル",
+    }[String(value || "").toLowerCase()] ||
+    value ||
+    ""
+  );
+};
+const statusName = (value) => {
+  if (!S.jp) return value || "";
+  return (
+    {
+      "currently airing": "放送中",
+      "finished airing": "放送終了",
+      "not yet aired": "放送予定",
+    }[String(value || "").toLowerCase()] ||
+    value ||
+    ""
+  );
+};
