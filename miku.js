@@ -409,3 +409,26 @@ const statusName = (value) => {
     ""
   );
 };
+const genreName = (value) => (S.jp ? JP_GENRES[value] || value : value);
+/* drop = true gives the card the waterfall animation. i = its position in the new batch (sets the delay). */
+const card = (
+  a,
+  drop = false,
+  i = 0,
+) => `<article class="card${drop ? " drop" : ""}" tabindex="0" data-id="${a.id}"${drop ? ` style="--d:${Math.min(i * 60, 600)}ms"` : ""}>
+  <div class="poster"><img loading="lazy" src="${esc(a.img)}" alt="${esc(name(a))} ${T("poster")}">
+  <span class="score">&#9733; ${a.score ?? T("scoreMissing")}</span>
+  <button class="heart ${inList(a.id) ? "on" : ""}" data-heart="${a.id}" aria-label="${T(inList(a.id) ? "removeFromList" : "addToList")}" aria-pressed="${inList(a.id)}">&#9829;</button></div>
+  <h3>${esc(name(a))}</h3><p>${esc(typeName(a.type))}${a.eps ? " / " + a.eps + " " + T("episodes") : ""}</p></article>`;
+const retry = (key) =>
+  `<p class="err">${T("connectionError")}<button data-retry="${key}">${T("tryAgain")}</button></p>`;
+let noticeTimer;
+function notify(message) {
+  const el = $("#notice");
+  el.textContent = message;
+  el.hidden = false;
+  clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => {
+    el.hidden = true;
+  }, 4000);
+}
