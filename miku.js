@@ -432,3 +432,31 @@ function notify(message) {
     el.hidden = true;
   }, 4000);
 }
+/* ---------- hero: real numbers ---------- */
+function renderStats() {
+  const t = $("#statTotal");
+  t.parentElement.hidden = data.totalFailed; // hide the stat if the API gave no number
+  t.textContent = data.total
+    ? Number(data.total).toLocaleString(S.jp ? "ja-JP" : "en-US")
+    : "...";
+  $("#statList").textContent = S.list.length;
+}
+async function loadTotal() {
+  try {
+    const j = await api("/anime?limit=1"); // we only need pagination.items.total
+    const t = j.pagination?.items?.total;
+    if (t) data.total = t;
+    else data.totalFailed = true;
+  } catch (error) {
+    data.totalFailed = true;
+    console.warn("AniVerse: could not load the anime total.", error);
+  }
+  renderStats();
+}
+
+function renderList(animate = false) {
+  $("#mylist").innerHTML = S.list.length
+    ? S.list.map((a, i) => card(a, animate, i)).join("")
+    : `<p class="muted">${T("listEmpty")}</p>`;
+}
+
