@@ -604,3 +604,30 @@ const browseFeed = makeFeed({
     updateBrowseInfo();
   },
 });
+function updateBrowseInfo() {
+  if (browseFeed.error) $("#info").textContent = T("retryBrowse");
+  else if (browseFeed.loading && !browseFeed.items.length)
+    $("#info").textContent = $("#q").value.trim()
+      ? T("searching")
+      : T("loadingAnime");
+  else if (browseFeed.items.length)
+    $("#info").textContent =
+      `${T("showing")} ${browseFeed.items.length}${browseFeed.total ? " / " + browseFeed.total : ""} ${T("results")}`;
+  else $("#info").textContent = "";
+}
+function startBrowse() {
+  data.browseLoaded = true;
+  browseFeed.reset();
+}
+
+function renderAll() {
+  homeFeed.redraw();
+  browseFeed.redraw();
+  renderList(false);
+  if (!$("#modal").hidden) {
+    const id = Number($("#mbtn")?.dataset.heart);
+    const opener = modalOpener;
+    if (Number.isFinite(id)) openModal(id);
+    modalOpener = opener;
+  }
+}
