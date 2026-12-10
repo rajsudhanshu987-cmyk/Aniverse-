@@ -460,3 +460,101 @@ function renderList(animate = false) {
     : `<p class="muted">${T("listEmpty")}</p>`;
 }
 
+
+/* ---------- infinite scroll ----------
+   A "feed" loads one page at a time. An invisible element (the sentinel) sits under the grid.
+   When it comes within 800px of the screen, the next page is loaded and added below. */
+const io =
+  "IntersectionObserver" in window
+    ? new IntersectionObserver(
+        (entries) => {
+          entries.forEach((en) => {
+            const f = en.target._feed;
+            if (en.isIntersecting && f) f.load();
+          });
+        },
+        { rootMargin: "800px 0px" },
+      )
+    : null;
+
+function makeFeed(o) {
+  const f = {
+    items: [],
+    page: 1,
+    more: true,
+    loading: false,
+    error: false,
+    total: 0,
+    seq: 0,
+  };
+  const watch = () => {
+    if (io) {
+      io.unobserve(o.sentinel);
+      io.observe(o.sentinel);
+    }
+  }; // check again after every page
+  const message = () => {
+    if (f.error) o.status.innerHTML = retry(o.key);
+    else if (f.loading && f.items.length)
+      o.status.textContent = T("loadingMore");
+    else if (!f.more && f.items.length) o.status.textContent = T("endOfList");
+    else o.status.textContent = "";
+  };
+  f.message = message;
+  f.redraw = () => {
+    if (f.items.length) o.grid.innerHTML = f.items.map((a) => card(a)).join("");
+  }; // no animation
+  f.load = async () => {
+    if (f.loading || !f.more || f.error) return;
+    f.loading = true;
+    const my = f.seq,
+      first = f.page === 1;
+    message();
+    try {
+      const j = await api(o.path(f.page));
+      if (my !== f.seq) return; // an older search finished late: ignore it
+      const have = new Set(f.items.map((a) => a.id));
+      const fresh = clean(j.data).filter((a) => !have.has(a.id));
+      f.items.push(...fresh);
+      f.page++;
+      f.total = j.pagination?.items?.total;
+      f.more = !!j.pagination?.has_next_page && j.data.length > 0;
+      if (first)
+        o.grid.innerHTML = fresh.length
+          ? ""
+          : `<p class="muted">${T(o.empty || "noAnime")}</p>`;
+      o.grid.insertAdjacentHTML(
+        "beforeend",
+        fresh.map((a, i) => card(a, true, i)).join(""),
+      ); // waterfall only for new cards
+      if (o.onPage) o.onPage(f, first);
+    } catch (error) {
+      if (my !== f.seq) return;
+      f.error = true;
+      if (first) o.grid.innerHTML = "";
+      if (o.onFail) o.onFail(f, first);
+      console.warn("AniVerse: could not load a page from Tenrai.", error);
+    } finally {
+      if (my === f.seq) {
+        f.loading = false;
+        message();
+        watch();
+      }
+    }
+  };
+  f.reset = () => {
+    f.seq++;
+    f.items = [];
+    f.page = 1;
+    f.more = true;
+    f.loading = false;
+    f.error = false;
+    f.total = 0;
+    o.grid.innerHTML = skeletons(12);
+    o.status.textContent = "";
+    if (o.onReset) o.onReset();
+    f.load();
+  };
+  o.sentinel._feed = f;
+  return f;
+}
