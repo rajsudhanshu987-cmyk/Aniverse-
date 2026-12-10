@@ -588,3 +588,19 @@ function query(page) {
   if ($("#score").value) p.set("min_score", $("#score").value);
   return p.toString();
 }
+
+const browseFeed = makeFeed({
+  key: "browse",
+  grid: $("#grid"),
+  status: $("#browseStatus"),
+  sentinel: $("#browseEnd"),
+  path: (page) => "/anime?" + query(page),
+  empty: "browseEmpty",
+  onReset() {
+    updateBrowseInfo();
+  },
+  onPage: updateBrowseInfo,
+  onFail() {
+    updateBrowseInfo();
+  },
+});
