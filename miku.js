@@ -558,3 +558,33 @@ function makeFeed(o) {
   o.sentinel._feed = f;
   return f;
 }
+
+let cur = 0; // which chip (list) is selected on the home page
+const sep = (u) => (u.includes("?") ? "&" : "?");
+const homeFeed = makeFeed({
+  key: "home",
+  grid: $("#feed"),
+  status: $("#feedStatus"),
+  sentinel: $("#feedEnd"),
+  path: (page) =>
+    FEEDS[cur].u + sep(FEEDS[cur].u) + `limit=${PAGE_SIZE}&page=${page}`,
+});
+
+function query(page) {
+  const [ob, so] = $("#sort").value.split(":");
+  const p = new URLSearchParams({
+    limit: String(PAGE_SIZE),
+    page: String(page),
+  });
+  if (ob && so) {
+    p.set("order_by", ob);
+    p.set("sort", so);
+  }
+  const q = $("#q").value.trim();
+  if (q) p.set("q", q);
+  if ($("#genre").value) p.set("genres", $("#genre").value);
+  if ($("#type").value) p.set("type", $("#type").value);
+  if ($("#status").value) p.set("status", $("#status").value);
+  if ($("#score").value) p.set("min_score", $("#score").value);
+  return p.toString();
+}
