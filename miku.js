@@ -631,3 +631,22 @@ function renderAll() {
     modalOpener = opener;
   }
 }
+function renderChips() {
+  $("#chips").innerHTML = FEEDS.map(
+    (c, i) =>
+      `<button type="button" class="chip${i === cur ? " on" : ""}" data-feed="${i}" aria-pressed="${i === cur}">${T(c.k)}</button>`,
+  ).join("");
+}
+function applyLanguage() {
+  $$("[data-i18n]").forEach((el) => {
+    el.textContent = T(el.dataset.i18n);
+  });
+  ["placeholder", "aria-label", "title"].forEach((attribute) => {
+    $$(`[data-i18n-${attribute}]`).forEach((el) => {
+      const key = attribute
+        .split("-")
+        .map((part) => part[0].toUpperCase() + part.slice(1))
+        .join("");
+      el.setAttribute(attribute, T(el.dataset[`i18n${key}`]));
+    });
+  });
