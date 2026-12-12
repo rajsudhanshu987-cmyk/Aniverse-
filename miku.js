@@ -15,7 +15,6 @@ const GENRES = {
   Supernatural: 37,
   Suspense: 41,
 };
-
 const UI = {
   en: {
     navHome: "Home",
@@ -208,7 +207,6 @@ const UI = {
     animeTitle: "AniVerse - アニメを見つけよう",
   },
 };
-
 const T = (key) => UI[S.jp ? "ja" : "en"][key] || key;
 const JP_GENRES = {
   Action: "アクション",
@@ -225,6 +223,7 @@ const JP_GENRES = {
   Supernatural: "超常現象",
   Suspense: "サスペンス",
 };
+/* The lists on the home page. Each one is loaded page by page while you scroll. */
 const FEEDS = [
   { k: "all", u: "/anime?order_by=popularity&sort=asc" },
   { k: "trending", u: "/top/anime?filter=airing" },
@@ -286,7 +285,6 @@ const S = {
         }))
     : [],
 };
-
 const data = {
   browseLoaded: false,
   total: null,
@@ -296,6 +294,7 @@ const reg = Object.create(null); // id -> anime (used by the popup and My List)
 const cache = new Map(); // path -> API answer
 const pending = new Map(); // path -> request that is still running
 S.list.forEach((a) => (reg[a.id] = a));
+
 /* ---------- API: pace requests, retry temporary failures, avoid duplicate calls ---------- */
 let nextRequestAt = 0;
 async function waitForRequestSlot() {
@@ -379,6 +378,7 @@ const clean = (list) => {
     .map(norm)
     .filter((a) => a?.img && !seen.has(a.id) && seen.add(a.id));
 };
+
 /* ---------- cards ---------- */
 const name = (a) => (S.jp ? a.jp : a.t) || a.jp || a.t || T("untitled");
 const inList = (id) => S.list.some((a) => a.id === id);
@@ -432,6 +432,7 @@ function notify(message) {
     el.hidden = true;
   }, 4000);
 }
+
 /* ---------- hero: real numbers ---------- */
 function renderStats() {
   const t = $("#statTotal");
@@ -459,7 +460,6 @@ function renderList(animate = false) {
     ? S.list.map((a, i) => card(a, animate, i)).join("")
     : `<p class="muted">${T("listEmpty")}</p>`;
 }
-
 
 /* ---------- infinite scroll ----------
    A "feed" loads one page at a time. An invisible element (the sentinel) sits under the grid.
@@ -588,7 +588,6 @@ function query(page) {
   if ($("#score").value) p.set("min_score", $("#score").value);
   return p.toString();
 }
-
 const browseFeed = makeFeed({
   key: "browse",
   grid: $("#grid"),
@@ -631,6 +630,7 @@ function renderAll() {
     modalOpener = opener;
   }
 }
+
 function renderChips() {
   $("#chips").innerHTML = FEEDS.map(
     (c, i) =>
@@ -650,3 +650,25 @@ function applyLanguage() {
       el.setAttribute(attribute, T(el.dataset[`i18n${key}`]));
     });
   });
+  document.documentElement.lang = S.jp ? "ja" : "en";
+  document.title = T("animeTitle");
+  $("#lang").textContent = S.jp ? "JP" : "EN";
+  $("#count").setAttribute("aria-label", T("savedCount"));
+
+  const selectedGenre = $("#genre").value;
+  $("#genre").innerHTML =
+    `<option value="">${T("allGenres")}</option>` +
+    Object.entries(GENRES)
+      .map(
+        ([genre, id]) =>
+          `<option value="${id}">${esc(S.jp ? JP_GENRES[genre] : genre)}</option>`,
+      )
+      .join("");
+  $("#genre").value = selectedGenre;
+  renderChips();
+  renderAll();
+  renderStats();
+  homeFeed.message();
+  browseFeed.message();
+  updateBrowseInfo();
+}
