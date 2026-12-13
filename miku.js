@@ -672,3 +672,30 @@ function applyLanguage() {
   browseFeed.message();
   updateBrowseInfo();
 }
+
+/* ---------- views, watchlist, popup ---------- */
+function show(v, load = true) {
+  $$(".view").forEach((s) => (s.hidden = s.id !== v));
+  document.body.classList.toggle("home-active", v === "home");
+  $$(".links button").forEach((b) => {
+    const active = b.dataset.view === v;
+    b.classList.toggle("on", active);
+    if (active) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  if (v === "browse" && load && !data.browseLoaded) startBrowse();
+  if (v === "list") renderList(true);
+  scrollTo(0, 0);
+}
+function toggle(id) {
+  const i = S.list.findIndex((a) => a.id === id);
+  if (i < 0 && !reg[id]) return notify(T("dataNotReady"));
+  const previous = S.list.slice();
+  i >= 0 ? S.list.splice(i, 1) : S.list.push(reg[id]);
+  try {
+    localStorage.setItem("av_list", JSON.stringify(S.list));
+  } catch (error) {
+    S.list = previous;
+    console.warn("AniVerse: could not save the watchlist.", error);
+    return notify(T("storageError"));
+  }
