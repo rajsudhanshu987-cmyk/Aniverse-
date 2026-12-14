@@ -699,3 +699,42 @@ function toggle(id) {
     console.warn("AniVerse: could not save the watchlist.", error);
     return notify(T("storageError"));
   }
+  $("#count").textContent = S.list.length;
+  renderStats();
+  $$(`[data-heart="${id}"]`).forEach((b) => {
+    b.classList.toggle("on", inList(id));
+    b.setAttribute("aria-pressed", String(inList(id)));
+    b.setAttribute(
+      "aria-label",
+      T(inList(id) ? "removeFromList" : "addToList"),
+    );
+  });
+  const mb = $("#mbtn");
+  if (mb && +mb.dataset.heart === id)
+    mb.textContent = T(inList(id) ? "removeFromList" : "addToList");
+  if (!$("#list").hidden) renderList(false);
+}
+let modalOpener = null;
+function openModal(id) {
+  const a = reg[id];
+  if (!a) return;
+  modalOpener = document.activeElement;
+  $("#mbody").innerHTML =
+    `<div class="detail"><img src="${esc(a.img)}" alt="${esc(name(a))} ${T("poster")}"><div>
+    <h2>${esc(name(a))}</h2><p class="muted">${esc(S.jp ? a.t : a.jp)}</p>
+    <div class="meta"><span class="s">&#9733; ${a.score ?? T("scoreMissing")}</span><span>${esc(typeName(a.type))}</span><span>${a.eps ? a.eps + " " + T("episodes") : ""}</span><span>${esc(statusName(a.status))}</span><span>${a.year || ""}</span></div>
+    <div class="tags">${a.genres.map((g) => `<span>${esc(genreName(g))}</span>`).join("")}</div>
+    <p class="syn">${esc(a.syn || T("noDescription"))}</p>
+    <button class="btn" id="mbtn" data-heart="${a.id}" aria-pressed="${inList(a.id)}">${T(inList(a.id) ? "removeFromList" : "addToList")}</button></div></div>
+    ${a.yt ? `<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/${esc(a.yt)}" title="${T("trailer")}" allowfullscreen loading="lazy"></iframe></div>` : `<p class="muted" style="margin-top:14px">${T("noTrailer")}</p>`}`;
+  $("#modal").hidden = false;
+  document.body.style.overflow = "hidden";
+  $("#close").focus();
+}
+function closeModal() {
+  $("#modal").hidden = true;
+  $("#mbody").innerHTML = "";
+  document.body.style.overflow = "";
+  if (modalOpener?.isConnected) modalOpener.focus();
+  modalOpener = null;
+}
