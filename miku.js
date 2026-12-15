@@ -738,3 +738,23 @@ function closeModal() {
   if (modalOpener?.isConnected) modalOpener.focus();
   modalOpener = null;
 }
+/* ---------- events ---------- */
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  const v = t.closest("[data-view]");
+  if (v) {
+    e.preventDefault();
+    return show(v.dataset.view);
+  }
+  const h = t.closest("[data-heart]");
+  if (h) return toggle(+h.dataset.heart);
+  const ch = t.closest("[data-feed]");
+  if (ch) {
+    cur = +ch.dataset.feed;
+    $$("#chips .chip").forEach((b) => {
+      const on = +b.dataset.feed === cur;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", String(on));
+    });
+    return homeFeed.reset();
+  }
