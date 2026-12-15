@@ -758,3 +758,19 @@ document.addEventListener("click", (e) => {
     });
     return homeFeed.reset();
   }
+  const r = t.closest("[data-retry]");
+  if (r) {
+    const f = r.dataset.retry === "browse" ? browseFeed : homeFeed;
+    f.error = false;
+    return f.load();
+  }
+  if (t.closest("[data-top]")) return scrollTo({ top: 0, behavior: "smooth" });
+  if (t === $("#modal")) return closeModal();
+  const c = t.closest("[data-id]");
+  if (c) openModal(+c.dataset.id);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("#modal").hidden) closeModal();
+  if (e.key === "Enter" && e.target.classList?.contains("card"))
+    openModal(+e.target.dataset.id);
+});
