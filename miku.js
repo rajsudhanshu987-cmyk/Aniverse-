@@ -774,3 +774,17 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && e.target.classList?.contains("card"))
     openModal(+e.target.dataset.id);
 });
+window.addEventListener(
+  "scroll",
+  () => {
+    $("#up").hidden = window.scrollY < 700;
+  },
+  { passive: true },
+);
+$("#close").onclick = closeModal;
+$("#filters").addEventListener("change", startBrowse);
+$("#reset").onclick = () => {
+  HTMLFormElement.prototype.reset.call($("#filters"));
+  $("#q").value = "";
+  startBrowse();
+};
