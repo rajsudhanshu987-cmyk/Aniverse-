@@ -788,3 +788,11 @@ $("#reset").onclick = () => {
   $("#q").value = "";
   startBrowse();
 };
+let timer;
+$("#q").addEventListener("input", () => {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    if ($("#browse").hidden) show("browse", false);
+    startBrowse();
+  }, 450);
+});
