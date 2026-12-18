@@ -806,3 +806,11 @@ $("#lang").onclick = () => {
   }
   applyLanguage();
 };
+$("#count").textContent = S.list.length;
+$("#year").textContent = new Date().getFullYear();
+$("#filters").addEventListener("submit", (e) => e.preventDefault());
+$("#statGenres").textContent = Object.keys(GENRES).length;
+applyLanguage();
+renderStats();
+homeFeed.reset();
+loadTotal();
