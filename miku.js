@@ -796,3 +796,13 @@ $("#q").addEventListener("input", () => {
     startBrowse();
   }, 450);
 });
+$("#lang").onclick = () => {
+  S.jp = !S.jp;
+  try {
+    localStorage.setItem("av_jp", JSON.stringify(S.jp));
+  } catch (error) {
+    console.warn("AniVerse: could not save the selected language.", error);
+    notify(T("languageStorageError"));
+  }
+  applyLanguage();
+};
