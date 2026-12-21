@@ -806,6 +806,7 @@ $("#lang").onclick = () => {
   }
   applyLanguage();
 };
+
 $("#count").textContent = S.list.length;
 $("#year").textContent = new Date().getFullYear();
 $("#filters").addEventListener("submit", (e) => e.preventDefault());
