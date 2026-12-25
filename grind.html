@@ -165,25 +165,43 @@
       <div class="foot-in">
         <div class="foot-brand">
           <a class="logo" href="#" data-view="home">Ani<span>Verse</span></a>
-          <p class="muted" data-i18n="footerIntro">
-            Discover anime, watch trailers and save your favourites.
+          <p class="foot-description" data-i18n="footerIntro">
+            Your gateway to the world of anime. Discover new titles, explore genres, and build your personal anime collection.
           </p>
         </div>
-        <nav class="foot-links" aria-label="Footer" data-i18n-aria-label="footerNav">
-          <a href="#" data-view="home" data-i18n="navHome">Home</a>
-          <a href="#" data-view="browse" data-i18n="navBrowse">Browse</a>
-          <a href="#" data-view="list" data-i18n="navList">My list</a>
+
+        <nav class="foot-column foot-links" aria-label="Footer" data-i18n-aria-label="footerNav">
+          <h2 data-i18n="footerDiscover">Discover</h2>
+          <a href="#" data-view="home" data-i18n="footerHome">Home</a>
+          <a href="#" data-view="browse" data-i18n="footerBrowse">Explore Anime</a>
+          <a href="#" data-view="list" data-i18n="footerList">My Collection</a>
         </nav>
-        <button type="button" class="pill" data-top data-i18n="backToTop">Back to top</button>
+
+        <div class="foot-column foot-about">
+          <h2 data-i18n="footerAbout">About AniVerse</h2>
+          <p data-i18n="footerAboutOne">Anime Discovery Platform</p>
+          <p data-i18n="footerAboutTwo">Personalised Watchlist</p>
+          <p data-i18n="footerAboutThree">Trailer Integration</p>
+        </div>
+
+        <div class="foot-actions">
+          <p class="foot-tagline" data-i18n="footerTagline">Explore more. Discover more.</p>
+          <button type="button" class="foot-top" data-top aria-label="Back to top" data-i18n-aria-label="backToTop">
+            <span aria-hidden="true">&#8593;</span>
+            <span data-i18n="backToTop">Back to top</span>
+          </button>
+        </div>
       </div>
-      <p class="foot-note" data-i18n="footerDisclaimer">
-        Anime data from the Tenrai API (MyAnimeList). Trailers play from
-        YouTube. This site does not stream episodes. Artwork belongs to its
-        respective owners.
-      </p>
-      <p class="foot-note">
-        &copy; <span id="year"></span> AniVerse. <span data-i18n="footerCredit">Made for the Web Technology PBL.</span>
-      </p>
+
+      <div class="foot-bottom">
+        <p data-i18n="footerDisclaimer">
+          Anime information provided through the Tenrai API. Trailer content is embedded from YouTube. AniVerse is an independent anime discovery project and is not affiliated with MyAnimeList or YouTube.
+        </p>
+        <p>
+          &copy; <span id="year"></span> AniVerse.
+          <span data-i18n="footerCredit">All rights reserved.</span>
+        </p>
+      </div>
     </footer>
     <script src="miku.js"></script>
   </body>
